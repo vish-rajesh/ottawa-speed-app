@@ -50,7 +50,13 @@ fluidPage(
           condition = "input.plot_type == 'hist'",
           sliderInput("bins", "Number of bins:", min = 5, max = 50, value = 20)
         ),
-        checkboxInput("show_test", strong("Show the Welch t-test?"), TRUE)
+        checkboxInput("show_test", strong("Show the Welch t-test?"), TRUE),
+        conditionalPanel(
+          condition = "input.show_test == true",
+          radioButtons("conf", "Confidence level:",
+                       choices = c("90%" = 0.90, "95%" = 0.95, "99%" = 0.99),
+                       selected = 0.95, inline = TRUE)
+        )
       ),
 
       conditionalPanel(

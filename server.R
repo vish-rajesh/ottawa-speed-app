@@ -146,7 +146,8 @@ function(input, output, session) {
     counts <- table(d$camera)
     validate(need(all(counts >= 2),
                   "The t-test needs at least 2 months with the camera ON and 2 with it OFF. Widen the range of years."))
-    t.test(as.formula(paste(input$metric, "~ camera")), data = d)
+    t.test(as.formula(paste(input$metric, "~ camera")), data = d,
+           conf.level = as.numeric(input$conf))   # radioButtons send text, so convert to a number
   })
 
   output$ttest <- renderPrint(ttest_result())
@@ -155,24 +156,29 @@ function(input, output, session) {
     req(all(table(cam_data()$camera) >= 2))
     tt   <- ttest_result()
     diff <- unname(tt$estimate[1] - tt$estimate[2])
-    ci   <- round(tt$conf.int, 2)
-    sig  <- tt$p.value < 0.05
+    ci    <- round(tt$conf.int, 2)
+    level <- as.numeric(input$conf)            # 0.90, 0.95 or 0.99
+    alpha <- 1 - level                         # 0.10, 0.05 or 0.01
+    pct   <- paste0(level * 100, "%")          # "95%"
+    sig   <- tt$p.value < alpha
 
     tagList(
       p(HTML(paste0(
         "Measured as <b>", tolower(metric_label()), "</b>: the mean was <b>",
         round(tt$estimate[1], 1), "</b> with the camera off and <b>",
         round(tt$estimate[2], 1), "</b> with the camera on. The difference (off minus on) is <b>",
-        round(diff, 2), unit(), "</b>, with a 95% confidence interval of ",
+        round(diff, 2), unit(), "</b>, with a ", pct, " confidence interval of ",
         ci[1], " to ", ci[2], "."))),
       p(if (sig) {
         paste0("The p-value is ", signif(tt$p.value, 3),
-               ", which is below 0.05, so we reject H0. The data gives strong evidence that the mean is different when the camera is on. ",
-               "The confidence interval does not include 0, which says the same thing.")
+               ", which is below ", alpha, ", so we reject H0 at the ", alpha * 100, "% significance level. ",
+               "The data gives strong evidence that the mean is different when the camera is on. ",
+               "The ", pct, " confidence interval does not include 0, which says the same thing.")
       } else {
         paste0("The p-value is ", signif(tt$p.value, 3),
-               ", which is above 0.05, so we do not reject H0. With these choices there isn't enough evidence of a difference. ",
-               "The confidence interval includes 0.")
+               ", which is above ", alpha, ", so we do not reject H0 at the ", alpha * 100, "% significance level. ",
+               "With these choices there isn't enough evidence of a difference. ",
+               "The ", pct, " confidence interval includes 0.")
       }),
       )
   })
