@@ -1,6 +1,21 @@
 source("about.R", local = TRUE)
 
 fluidPage(
+  # A little plain CSS (no extra packages). Delete this block to go back to the default look.
+  tags$head(tags$style(HTML("
+    body          { background-color: #f5f7fa; font-size: 15px; line-height: 1.6; color: #222; }
+    h2            { color: #1f3b57; font-weight: 600; margin-bottom: 20px; }
+    .well         { background-color: #ffffff; border: 1px solid #dde3ea; border-radius: 8px;
+                    box-shadow: none; }
+    .tab-content  { background-color: #ffffff; border: 1px solid #dde3ea; border-top: none;
+                    border-radius: 0 0 8px 8px; padding: 10px 20px 20px 20px; }
+    .nav-tabs > li > a { color: #1f3b57; }
+    .nav-tabs > li.active > a,
+    .nav-tabs > li.active > a:focus,
+    .nav-tabs > li.active > a:hover { font-weight: 600; }
+    pre           { background-color: #f8f9fb; font-size: 13px; }
+  "))),
+
   titlePanel("What Is the Efficacy of Ottawa's Speed Cameras?"),
 
   sidebarLayout(
@@ -81,7 +96,7 @@ fluidPage(
             "Small drops in average speed near schools can prevent serious injuries."),
           p("In November 2025 the cameras were switched off after the Province of Ontario ended municipal photo radar. ",
             "That turns this data into an experiment: we can see the difference in trends of speed ",
-            strong("before"), " the cameras, ", strong("while they were running"), " and ",
+            strong("before"), " the cameras were installed, ", strong("while they were running"), " and ",
             strong("after they were removed"), "."),
           plotOutput("story_plot", height = "420px"),
           uiOutput("story_text"),
