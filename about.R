@@ -22,9 +22,9 @@ about_tab <- tabPanel(
   h4("How the data was cleaned"),
   tags$ul(
     tags$li("Read the ", code("speed"), " table from the SQLite database with DBI/RSQLite."),
-    tags$li("Dates are stored in POSIX time, so they were converted with ", code("as.Date()"), "."),
+    tags$li("Dates are stored as the number of days since 1970-01-01, so they were converted with ", code("as.Date()"), "."),
     tags$li("14 rows were dropped: 13 months where a camera recorded nothing (all values 0) and one row where the values were shifted into the wrong columns."),
-    tags$li("Site codes (E001 to E008) and road names were pulled out of the location text with regular expressions (stringr).")
+    tags$li("Site codes (E001 to E008) and road names were pulled out of the location text with regex (stringr).")
   ),
 
   h4("About me"),
