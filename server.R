@@ -1,29 +1,22 @@
-# server.R
-# Takes the input list from ui.R, filters the data, and builds the output list.
-
 function(input, output, session) {
 
-  # ---- Reactives: recomputed only when their inputs change ---------------
   filtered <- reactive({
-    req(input$sites, input$dates)
+    req(input$sites, input$years)
     speed |>
       filter(site %in% input$sites,
-             date >= input$dates[1],
-             date <= input$dates[2])
+             year >= input$years[1],
+             year <= input$years[2])
   })
 
-  # Readable name of the chosen metric, e.g. "Average speed (km/h)"
   metric_label <- reactive(names(metric_choices)[metric_choices == input$metric])
 
-  # Speed metrics are in km/h, the others are percentages
   is_speed <- reactive(input$metric %in% c("AvgSpeed", "Pct85th"))
   unit     <- reactive(if (is_speed()) " km/h" else " percentage points")
 
-  no_data_msg <- "No data for these choices. Pick at least one location and widen the date range."
+  no_data_msg <- "No data for these choices. Pick at least one location and widen the range of years."
 
-  # ======================================================================
   # Tab 1: The story
-  # ======================================================================
+  
   phase_summary <- reactive({
     filtered() |>
       group_by(label, phase) |>
@@ -89,9 +82,8 @@ function(input, output, session) {
     )
   })
 
-  # ======================================================================
   # Tab 2: Over time
-  # ======================================================================
+  
   output$time_plot <- renderPlot({
     d <- filtered()
     validate(need(nrow(d) > 0, no_data_msg))
@@ -120,9 +112,9 @@ function(input, output, session) {
     p
   })
 
-  # ======================================================================
+
   # Tab 3: Camera on vs off
-  # ======================================================================
+  
   cam_data <- reactive(filter(filtered(), !is.na(camera)))
 
   output$camera_plot <- renderPlot({
@@ -153,21 +145,20 @@ function(input, output, session) {
     d <- cam_data()
     counts <- table(d$camera)
     validate(need(all(counts >= 2),
-                  "The t-test needs at least 2 months with the camera ON and 2 with it OFF. Widen the date range."))
+                  "The t-test needs at least 2 months with the camera ON and 2 with it OFF. Widen the range of years."))
     t.test(as.formula(paste(input$metric, "~ camera")), data = d)
   })
 
   output$ttest <- renderPrint(ttest_result())
 
   output$ttest_text <- renderUI({
-    req(all(table(cam_data()$camera) >= 2))   # stay blank (the message above already explains)
+    req(all(table(cam_data()$camera) >= 2))
     tt   <- ttest_result()
-    diff <- unname(tt$estimate[1] - tt$estimate[2])     # mean(off) - mean(on)
+    diff <- unname(tt$estimate[1] - tt$estimate[2])
     ci   <- round(tt$conf.int, 2)
     sig  <- tt$p.value < 0.05
 
     tagList(
-      h4("In plain English"),
       p(HTML(paste0(
         "Measured as <b>", tolower(metric_label()), "</b>: the mean was <b>",
         round(tt$estimate[1], 1), "</b> with the camera off and <b>",
@@ -183,15 +174,11 @@ function(input, output, session) {
                ", which is above 0.05, so we do not reject H0. With these choices there isn't enough evidence of a difference. ",
                "The confidence interval includes 0.")
       }),
-      p(em("Caveat: the t-test assumes the months are independent. Here they aren't fully independent, because ",
-           "they come from the same eight roads over time and the 'off' group mixes 2018-19 with 2025-26. ",
-           "Treat the p-value as a rough guide, not as proof that the cameras caused the change."))
-    )
+      )
   })
 
-  # ======================================================================
   # Tab 4: Data
-  # ======================================================================
+  
   output$table <- renderDT({
     filtered() |>
       arrange(site, date) |>
