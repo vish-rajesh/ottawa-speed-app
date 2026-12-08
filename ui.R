@@ -1,9 +1,8 @@
 source("about.R", local = TRUE)
 
 fluidPage(
-  # A little plain CSS (no extra packages). Delete this block to go back to the default look.
   tags$head(tags$style(HTML("
-    body          { background-color: #f5f7fa; font-size: 15px; line-height: 1.6; color: #222; }
+    body          { background-color: #8C92AC; font-size: 15px; line-height: 1.6; color: #222; }
     h2            { color: #1f3b57; font-weight: 600; margin-bottom: 20px; }
     .well         { background-color: #ffffff; border: 1px solid #dde3ea; border-radius: 8px;
                     box-shadow: none; }
